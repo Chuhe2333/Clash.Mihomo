@@ -1,0 +1,76 @@
+# Clash.Mihomo
+
+[中文](./README.md) | **English**
+
+A **TUN-only** transparent proxy module for Android, compatible with **Magisk / KernelSU / APatch**.
+
+The module does not bundle large kernel binaries or rule databases locally. During installation, it automatically fetches the latest [Mihomo Prerelease-Alpha](https://github.com/MetaCubeX/mihomo/releases/tag/Prerelease-Alpha) core and `GeoIP.dat` / `GeoSite.dat` from [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat).
+
+## Features
+
+- **TUN-only Mode**: Cleanly stripped of legacy TProxy rules and scripts; supports both `auto-route` and custom routing table modes.
+- **Online Core Download**: Automatically detects device architecture during flashing, downloads the matching Mihomo `Prerelease-Alpha` binary, and syncs the version string to `module.prop`:
+  - `arm64` → `mihomo-android-arm64-v8`
+  - `arm` → `mihomo-android-armv7`
+  - `x64` → `mihomo-android-amd64`
+  - `x86` → `mihomo-android-386`
+- **Online GeoData Download**: Fetches the latest `GeoIP.dat` and `GeoSite.dat` on install.
+- **One-Tap Restart (`action.sh`)**: Tap the Action button in Magisk / KernelSU / APatch to restart Mihomo and reapply routing rules.
+- **Live Toggle Without Reboot**: Uses `inotifyd` to watch module enable/disable state and start/stop the proxy immediately.
+- **WebUI Dashboard**: Built-in WebUI redirects to [Yacd](https://yacd.metacubex.one/#/proxies) for node and connection management.
+
+## Requirements
+
+- Rooted Android device (Magisk / KernelSU / APatch)
+- Kernel with TUN support (`/dev/tun`)
+- **Active internet connection with access to GitHub during installation**
+
+## Installation
+
+1. Download the latest `Clash.Mihomo.zip` from [Releases](https://github.com/Chuhe2333/Clash.Mihomo/releases).
+2. Flash the zip in Magisk / KernelSU / APatch.
+3. Wait for `customize.sh` to download and extract the Mihomo core, GeoIP/GeoSite files, and set permissions.
+4. Edit `/data/clash/config.yaml` with your proxies or `proxy-providers`.
+5. Reboot your device.
+
+## Configuration
+
+- **Configuration example**: Full official configuration example is located at [/docs/config.yaml](https://github.com/MetaCubeX/mihomo/blob/Alpha/docs/config.yaml).
+- Module runtime files are stored under `/data/clash/`:
+
+| Path | Description |
+| :--- | :--- |
+| `/data/clash/config.yaml` | Proxies, `proxy-providers`, proxy groups, and routing rules |
+| `/data/clash/template` | Base runtime template (ports, DNS, TUN, Sniffer, etc.), automatically merged with `config.yaml` on startup |
+| `/data/clash/clash.config` | Module settings (blacklist/whitelist mode, IPv6, auto-update schedules) |
+| `/data/clash/packages.list` | Per-app proxy list (one package name per line, used with `mode="blacklist"` / `"whitelist"`) |
+| `/data/clash/run/run.logs` | Module startup and script logs |
+| `/data/clash/run/kernel.log` | Mihomo core runtime log |
+
+## Usage
+
+- **Toggle Proxy**: Enable or disable the module switch in your root manager without rebooting.
+- **Restart Core**: Tap the **Action** button on the module card to run `action.sh`.
+- **Dashboard**: Open [yacd](https://yacd.metacubex.one/#/proxies) (API endpoint: `http://127.0.0.1:9090`).
+- **Manual CLI Control**:
+  ```sh
+  # Start core and rules
+  /data/clash/scripts/clash.service -s && /data/clash/scripts/clash.iptables -s
+
+  # Stop core and rules
+  /data/clash/scripts/clash.service -k && /data/clash/scripts/clash.iptables -k
+
+  # Update GeoIP / GeoSite
+  /data/clash/scripts/clash.tool -u
+
+  # Update subscription
+  /data/clash/scripts/clash.tool -s
+  ```
+
+## Acknowledgements
+
+- [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)
+- [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)
+- [MetaCubeX/Yacd-meta: Yet Another Clash Dashboard](https://github.com/MetaCubeX/Yacd-meta)
+- [MetaCubeX/metacubexd: Mihomo Dashboard, The Official One, XD](https://github.com/MetaCubeX/metacubexd)
+- Original authors & contributors: `kalasutra / MC2K / Chuhe`

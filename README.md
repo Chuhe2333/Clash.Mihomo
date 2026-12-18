@@ -1,5 +1,7 @@
 # Clash.Mihomo
 
+**中文** | [English](./README_EN.md)
+
 基于 **TUN 模式** 的 Android 透明代理模块，支持 **Magisk / KernelSU / APatch**。
 
 模块本身不内置庞大的内核与规则文件，刷入时自动联网从 GitHub 拉取最新 [Mihomo Prerelease-Alpha](https://github.com/MetaCubeX/mihomo/releases/tag/Prerelease-Alpha) 内核以及 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 的 `GeoIP.dat`、`GeoSite.dat`。
@@ -15,7 +17,7 @@
 - **云端拉取规则库**：刷入时自动下载最新版 `GeoIP.dat` 和 `GeoSite.dat`。
 - **一键重启内核**：提供 `action.sh`，可在 Magisk / KernelSU / APatch 模块列表点击操作按钮直接重启内核与规则。
 - **免重启开关代理**：通过 `inotifyd` 监听模块启用/禁用状态，在管理器中拨动开关即可实时启停代理。
-- **WebUI 面板**：支持 KernelSU / APatch WebUI 直接跳转至 Yacd 面板管理节点与连接。
+- **WebUI 面板**：支持 KernelSU / APatch WebUI 直接跳转至 [Yacd](https://yacd.metacubex.one/#/proxies) 面板管理节点与连接。
 
 ## 安装要求
 
@@ -31,9 +33,10 @@
 4. 编辑 `/data/clash/config.yaml` 填入你的节点或订阅（`proxy-providers`）。
 5. 重启手机生效。
 
-## 配置说明
+## 配置文件说明
 
-模块运行数据位于 `/data/clash/`：
+- 完整官方配置示例请参考：[/docs/config.yaml](https://github.com/MetaCubeX/mihomo/blob/Alpha/docs/config.yaml)
+- 模块运行数据位于 `/data/clash/`：
 
 | 路径 | 说明 |
 | :--- | :--- |
@@ -48,6 +51,7 @@
 
 - **实时启停代理**：在管理器中直接关闭或开启模块开关，无需重启手机。
 - **一键重启内核**：在管理器中点击模块的 **Action / 操作** 按钮，执行 `action.sh` 重启内核并重新应用规则。
+- **管理面板**：访问 [yacd](https://yacd.metacubex.one/#/proxies)（后端 API：`http://127.0.0.1:9090`）。
 - **手动命令行控制**：
   ```sh
   # 启动内核与规则
@@ -88,4 +92,6 @@ Clash.Mihomo/
 
 - [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)
 - [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)
+- [MetaCubeX/Yacd-meta: Yet Another Clash Dashboard](https://github.com/MetaCubeX/Yacd-meta)
+- [MetaCubeX/metacubexd: Mihomo Dashboard, The Official One, XD](https://github.com/MetaCubeX/metacubexd)
 - 原作者及贡献者：`kalasutra / MC2K / Chuhe`
