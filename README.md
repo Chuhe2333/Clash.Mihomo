@@ -1,0 +1,91 @@
+# Clash.Mihomo
+
+基于 **TUN 模式** 的 Android 透明代理模块，支持 **Magisk / KernelSU / APatch**。
+
+模块本身不内置庞大的内核与规则文件，刷入时自动联网从 GitHub 拉取最新 [Mihomo Prerelease-Alpha](https://github.com/MetaCubeX/mihomo/releases/tag/Prerelease-Alpha) 内核以及 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 的 `GeoIP.dat`、`GeoSite.dat`。
+
+## 特性
+
+- **纯 TUN 模式**：精简移除 TProxy 相关规则与冗余脚本，支持 `auto-route` 自动路由及自定义路由表模式。
+- **云端拉取内核**：刷入时根据设备架构自动从 GitHub 下载对应版本的 Mihomo `Prerelease-Alpha` 内核，并自动同步内核版本号到 `module.prop`：
+  - `arm64` → `mihomo-android-arm64-v8`
+  - `arm` → `mihomo-android-armv7`
+  - `x64` → `mihomo-android-amd64`
+  - `x86` → `mihomo-android-386`
+- **云端拉取规则库**：刷入时自动下载最新版 `GeoIP.dat` 和 `GeoSite.dat`。
+- **一键重启内核**：提供 `action.sh`，可在 Magisk / KernelSU / APatch 模块列表点击操作按钮直接重启内核与规则。
+- **免重启开关代理**：通过 `inotifyd` 监听模块启用/禁用状态，在管理器中拨动开关即可实时启停代理。
+- **WebUI 面板**：支持 KernelSU / APatch WebUI 直接跳转至 Yacd 面板管理节点与连接。
+
+## 安装要求
+
+- 已获取 Root 权限（Magisk / KernelSU / APatch）
+- 设备内核支持 TUN（`/dev/tun`）
+- **刷入模块时手机需保持可访问 GitHub 的网络环境**（用于在线下载内核与 GeoIP/GeoSite 规则文件）
+
+## 安装步骤
+
+1. 前往 [Releases](https://github.com/Chuhe2333/Clash.Mihomo/releases) 下载最新的 `Clash.Mihomo.zip`。
+2. 在 Magisk / KernelSU / APatch 中选择从本地安装该压缩包。
+3. 等待刷入脚本自动下载并解压 Mihomo 内核、规则文件及设置权限。
+4. 编辑 `/data/clash/config.yaml` 填入你的节点或订阅（`proxy-providers`）。
+5. 重启手机生效。
+
+## 配置说明
+
+模块运行数据位于 `/data/clash/`：
+
+| 路径 | 说明 |
+| :--- | :--- |
+| `/data/clash/config.yaml` | 节点、订阅（`proxy-providers`）、策略组与分流规则 |
+| `/data/clash/template` | 基础运行配置模板（端口、DNS、TUN、Sniffer 等），启动时会自动与 `config.yaml` 合并 |
+| `/data/clash/clash.config` | 模块运行参数（黑白名单模式、IPv6、自动更新订阅/GeoX 开关与定时等） |
+| `/data/clash/packages.list` | 分应用代理名单（每行一个应用包名，配合 `clash.config` 中的 `mode="blacklist"` / `"whitelist"` 使用） |
+| `/data/clash/run/run.logs` | 模块启停与脚本运行日志 |
+| `/data/clash/run/kernel.log` | Mihomo 内核输出日志 |
+
+## 使用方法
+
+- **实时启停代理**：在管理器中直接关闭或开启模块开关，无需重启手机。
+- **一键重启内核**：在管理器中点击模块的 **Action / 操作** 按钮，执行 `action.sh` 重启内核并重新应用规则。
+- **手动命令行控制**：
+  ```sh
+  # 启动内核与规则
+  /data/clash/scripts/clash.service -s && /data/clash/scripts/clash.iptables -s
+
+  # 停止内核与规则
+  /data/clash/scripts/clash.service -k && /data/clash/scripts/clash.iptables -k
+
+  # 手动更新 GeoIP / GeoSite
+  /data/clash/scripts/clash.tool -u
+
+  # 手动更新订阅
+  /data/clash/scripts/clash.tool -s
+  ```
+
+## 目录结构
+
+```text
+Clash.Mihomo/
+├── META-INF/                 # 刷机脚本
+├── binary/                   # 各架构 curl 二进制（刷入时按架构提取）
+├── clash/
+│   ├── clash.config          # 模块配置文件
+│   ├── config.yaml           # 订阅与规则模板
+│   ├── template              # TUN 与 DNS 基础模板
+│   └── scripts/              # 服务、路由、工具与开关监听脚本
+├── webroot/                  # WebUI 跳转页
+├── action.sh                 # 管理器一键重启内核脚本
+├── cacert.pem                # CA 根证书
+├── customize.sh              # 刷入安装与云端下载脚本
+├── module.prop               # 模块元数据
+├── service.sh                # 开机自启脚本
+├── system.prop               # 系统属性
+└── uninstall.sh              # 卸载清理脚本
+```
+
+## 致谢
+
+- [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)
+- [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)
+- 原作者及贡献者：`kalasutra / MC2K / Chuhe`

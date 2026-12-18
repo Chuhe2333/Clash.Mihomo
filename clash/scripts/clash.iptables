@@ -1,0 +1,148 @@
+#!/system/bin/sh
+
+scripts=$(realpath $0)
+scripts_dir=$(dirname ${scripts})
+. /data/clash/clash.config
+
+set_tun() {
+    ip -4 rule add fwmark ${mark_id} table ${table_id} pref ${pref_id}
+    retry=0
+    while [ "$(ip -4 route show table ${table_id} 2>/dev/null)" = "" ] && [ ${retry} -lt 10 ]; do
+        ip -4 route add default dev ${tun_device} table ${table_id} 2>/dev/null
+        retry=$((retry + 1))
+        sleep 1
+    done
+    ${iptables_wait} -I FORWARD -o ${tun_device} -j ACCEPT
+    ${iptables_wait} -I FORWARD -i ${tun_device} -j ACCEPT
+
+    ${iptables_wait} -t mangle -N CLASH_OUT
+    ${iptables_wait} -t mangle -A CLASH_OUT -m owner --uid-owner ${Clash_user} --gid-owner ${Clash_group} -j RETURN
+    for subnet in ${reserved_ip[*]}; do
+        ${iptables_wait} -t mangle -A CLASH_OUT -d ${subnet} -j RETURN
+    done
+    ${scripts_dir}/clash.tool -f
+    apps=$(cat ${appuid_file} 2>/dev/null | sort -u)
+    if [ "${mode}" = "blacklist" ]; then
+        for appuid in ${apps}; do
+            ${iptables_wait} -t mangle -A CLASH_OUT -m owner --uid-owner ${appuid} -j RETURN
+        done
+        ${iptables_wait} -t mangle -A CLASH_OUT -j MARK --set-xmark ${mark_id}
+    elif [ "${mode}" = "whitelist" ]; then
+        for appuid in ${apps}; do
+            ${iptables_wait} -t mangle -A CLASH_OUT -m owner --uid-owner ${appuid} -j MARK --set-xmark ${mark_id}
+        done
+    fi
+    ${iptables_wait} -t mangle -A OUTPUT -j CLASH_OUT
+
+    ${iptables_wait} -t mangle -N CLASH_PRE
+    for subnet in ${reserved_ip[*]}; do
+        ${iptables_wait} -t mangle -A CLASH_PRE -d ${subnet} -j RETURN
+    done
+    ${iptables_wait} -t mangle -A CLASH_PRE -j MARK --set-xmark ${mark_id}
+    ${iptables_wait} -t mangle -A PREROUTING -j CLASH_PRE
+
+    if [ "${ipv6}" = "true" ]; then
+        ip -6 rule add fwmark ${mark_id} table ${table_id} pref ${pref_id}
+        retry=0
+        while [ "$(ip -6 route show table ${table_id} 2>/dev/null)" = "" ] && [ ${retry} -lt 10 ]; do
+            ip -6 route add default dev ${tun_device} table ${table_id} 2>/dev/null
+            retry=$((retry + 1))
+            sleep 1
+        done
+        ${ip6tables_wait} -I FORWARD -o ${tun_device} -j ACCEPT
+        ${ip6tables_wait} -I FORWARD -i ${tun_device} -j ACCEPT
+
+        ${ip6tables_wait} -t mangle -N CLASH_OUT
+        ${ip6tables_wait} -t mangle -A CLASH_OUT -m owner --uid-owner ${Clash_user} --gid-owner ${Clash_group} -j RETURN
+        for subnet in ${reserved_ip6[*]}; do
+            ${ip6tables_wait} -t mangle -A CLASH_OUT -d ${subnet} -j RETURN
+        done
+        if [ "${mode}" = "blacklist" ]; then
+            for appuid in ${apps}; do
+                ${ip6tables_wait} -t mangle -A CLASH_OUT -m owner --uid-owner ${appuid} -j RETURN
+            done
+            ${ip6tables_wait} -t mangle -A CLASH_OUT -j MARK --set-xmark ${mark_id}
+        elif [ "${mode}" = "whitelist" ]; then
+            for appuid in ${apps}; do
+                ${ip6tables_wait} -t mangle -A CLASH_OUT -m owner --uid-owner ${appuid} -j MARK --set-xmark ${mark_id}
+            done
+        fi
+        ${ip6tables_wait} -t mangle -I OUTPUT -j CLASH_OUT
+
+        ${ip6tables_wait} -t mangle -N CLASH_PRE
+        for subnet in ${reserved_ip6[*]}; do
+            ${ip6tables_wait} -t mangle -A CLASH_PRE -d ${subnet} -j RETURN
+        done
+        ${ip6tables_wait} -t mangle -A CLASH_PRE -j MARK --set-xmark ${mark_id}
+        ${ip6tables_wait} -t mangle -I PREROUTING -j CLASH_PRE
+    else
+        echo 1 > /proc/sys/net/ipv6/conf/${tun_device}/disable_ipv6 2>/dev/null
+        ${ip6tables_wait} -t mangle -I OUTPUT -j DROP
+    fi
+}
+
+del_tun() {
+    ip -4 rule del fwmark ${mark_id} lookup ${table_id} 2>/dev/null
+    ip -4 route del default dev ${tun_device} table ${table_id} 2>/dev/null
+
+    ${iptables_wait} -D FORWARD -o ${tun_device} -j ACCEPT 2>/dev/null
+    ${iptables_wait} -D FORWARD -i ${tun_device} -j ACCEPT 2>/dev/null
+
+    ${iptables_wait} -t mangle -D OUTPUT -j CLASH_OUT 2>/dev/null
+    ${iptables_wait} -t mangle -F CLASH_OUT 2>/dev/null
+    ${iptables_wait} -t mangle -X CLASH_OUT 2>/dev/null
+
+    ${iptables_wait} -t mangle -D PREROUTING -j CLASH_PRE 2>/dev/null
+    ${iptables_wait} -t mangle -F CLASH_PRE 2>/dev/null
+    ${iptables_wait} -t mangle -X CLASH_PRE 2>/dev/null
+
+    ip -6 rule del fwmark ${mark_id} lookup ${table_id} 2>/dev/null
+    ip -6 route del default dev ${tun_device} table ${table_id} 2>/dev/null
+
+    ${ip6tables_wait} -D FORWARD -o ${tun_device} -j ACCEPT 2>/dev/null
+    ${ip6tables_wait} -D FORWARD -i ${tun_device} -j ACCEPT 2>/dev/null
+
+    ${ip6tables_wait} -t mangle -D OUTPUT -j CLASH_OUT 2>/dev/null
+    ${ip6tables_wait} -t mangle -F CLASH_OUT 2>/dev/null
+    ${ip6tables_wait} -t mangle -X CLASH_OUT 2>/dev/null
+
+    ${ip6tables_wait} -t mangle -D PREROUTING -j CLASH_PRE 2>/dev/null
+    ${ip6tables_wait} -t mangle -F CLASH_PRE 2>/dev/null
+    ${ip6tables_wait} -t mangle -X CLASH_PRE 2>/dev/null
+
+    ${ip6tables_wait} -t mangle -D OUTPUT -j DROP 2>/dev/null
+}
+
+while getopts ":sk" signal; do
+    case ${signal} in
+        s)
+            if [ "${mode}" = "blacklist" ] || [ "${mode}" = "whitelist" ]; then
+                echo "[$(TZ=Asia/Shanghai date "+%H:%M:%S")]info: 开启Tun模式." >> ${CFM_logs_file}
+                if [ "${Clash_auto_route}" = "true" ]; then
+                    ${iptables_wait} -I FORWARD -o ${tun_device} -j ACCEPT
+                    ${iptables_wait} -I FORWARD -i ${tun_device} -j ACCEPT
+                    if [ "${ipv6}" = "true" ]; then
+                        ${ip6tables_wait} -I FORWARD -o ${tun_device} -j ACCEPT
+                        ${ip6tables_wait} -I FORWARD -i ${tun_device} -j ACCEPT
+                    fi
+                else
+                    set_tun
+                fi
+                echo "[$(TZ=Asia/Shanghai date "+%H:%M:%S")]info: iptables规则已应用." >> ${CFM_logs_file}
+            else
+                exit 0
+            fi
+            ;;
+        k)
+            if [ "${mode}" = "blacklist" ] || [ "${mode}" = "whitelist" ]; then
+                del_tun
+                echo "[$(TZ=Asia/Shanghai date "+%H:%M:%S")]info: iptables规则已清空." >> ${CFM_logs_file}
+            else
+                exit 0
+            fi
+            ;;
+        ?)
+            echo ""
+            ;;
+    esac
+done

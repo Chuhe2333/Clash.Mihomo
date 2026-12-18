@@ -1,0 +1,6 @@
+* text=auto eol=lf
+binary/** binary
+*.dat binary
+*.mmdb binary
+*.gz binary
+*.zip binary
