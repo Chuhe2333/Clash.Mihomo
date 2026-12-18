@@ -5,8 +5,11 @@ scripts_dir=`dirname ${scripts}`
 . /data/clash/clash.config
 
 start_clash() {
+    mkdir -p ${Clash_run_path}
+
     if [ "${ipv6}" = "false" ] ; then
-        for net in /proc/sys/net/ipv6/conf/{wlan*,*data*} ; do
+        for net in /proc/sys/net/ipv6/conf/wlan* /proc/sys/net/ipv6/conf/*data* ; do
+            [ -d "${net}" ] || continue
             echo ${net} | grep -q wlan
             if [ $? -eq 0 ] ; then
                 echo 0 > ${net}/accept_ra
@@ -14,7 +17,8 @@ start_clash() {
             echo 1 > ${net}/disable_ipv6
         done
     else
-        for net in /proc/sys/net/ipv6/conf/{wlan*,*data*} ; do
+        for net in /proc/sys/net/ipv6/conf/wlan* /proc/sys/net/ipv6/conf/*data* ; do
+            [ -d "${net}" ] || continue
             echo ${net} | grep -q wlan
             if [ $? -eq 0 ] ; then
                 echo 1 > ${net}/accept_ra
