@@ -17,7 +17,7 @@
 - **云端拉取规则库**：刷入时自动下载最新版 `GeoIP.dat` 和 `GeoSite.dat`。
 - **一键重启内核**：提供 `action.sh`，可在 Magisk / KernelSU / APatch 模块列表点击操作按钮直接重启内核与规则。
 - **免重启开关代理**：通过 `inotifyd` 监听模块启用/禁用状态，在管理器中拨动开关即可实时启停代理。
-- **WebUI 面板**：支持 KernelSU / APatch WebUI 直接跳转至 [Yacd](https://yacd.metacubex.one/#/proxies) 面板管理节点与连接。
+- **WebUI 面板**：支持 KernelSU / APatch WebUI 直接跳转至 [Yacd](https://yacd.metacubex.one/#/proxies) 面板，也可使用官方 [MetaCubeXD](https://metacubex.github.io/metacubexd/) 面板管理节点与连接。
 
 ## 安装要求
 
@@ -51,7 +51,7 @@
 
 - **实时启停代理**：在管理器中直接关闭或开启模块开关，无需重启手机。
 - **一键重启内核**：在管理器中点击模块的 **Action / 操作** 按钮，执行 `action.sh` 重启内核并重新应用规则。
-- **管理面板**：访问 [yacd](https://yacd.metacubex.one/#/proxies)（后端 API：`http://127.0.0.1:9090`）。
+- **管理面板**：访问 [Yacd](https://yacd.metacubex.one/#/proxies) 或 [MetaCubeXD](https://metacubex.github.io/metacubexd/)（后端 API：`http://127.0.0.1:9090`）。
 - **手动命令行控制**：
   ```sh
   # 启动内核与规则

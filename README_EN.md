@@ -17,7 +17,7 @@ The module does not bundle large kernel binaries or rule databases locally. Duri
 - **Online GeoData Download**: Fetches the latest `GeoIP.dat` and `GeoSite.dat` on install.
 - **One-Tap Restart (`action.sh`)**: Tap the Action button in Magisk / KernelSU / APatch to restart Mihomo and reapply routing rules.
 - **Live Toggle Without Reboot**: Uses `inotifyd` to watch module enable/disable state and start/stop the proxy immediately.
-- **WebUI Dashboard**: Built-in WebUI redirects to [Yacd](https://yacd.metacubex.one/#/proxies) for node and connection management.
+- **WebUI Dashboard**: Built-in WebUI redirects to [Yacd](https://yacd.metacubex.one/#/proxies), and you can also use the official [MetaCubeXD](https://metacubex.github.io/metacubexd/) dashboard for node and connection management.
 
 ## Requirements
 
@@ -51,7 +51,7 @@ The module does not bundle large kernel binaries or rule databases locally. Duri
 
 - **Toggle Proxy**: Enable or disable the module switch in your root manager without rebooting.
 - **Restart Core**: Tap the **Action** button on the module card to run `action.sh`.
-- **Dashboard**: Open [yacd](https://yacd.metacubex.one/#/proxies) (API endpoint: `http://127.0.0.1:9090`).
+- **Dashboard**: Open [Yacd](https://yacd.metacubex.one/#/proxies) or [MetaCubeXD](https://metacubex.github.io/metacubexd/) (API endpoint: `http://127.0.0.1:9090`).
 - **Manual CLI Control**:
   ```sh
   # Start core and rules
