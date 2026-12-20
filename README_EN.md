@@ -17,7 +17,7 @@ The module does not bundle large kernel binaries or rule databases locally. Duri
 - **Online GeoData Download**: Fetches the latest `GeoIP.dat` and `GeoSite.dat` on install.
 - **One-Tap Restart (`action.sh`)**: Tap the Action button in Magisk / KernelSU / APatch to restart Mihomo and reapply routing rules.
 - **Live Toggle Without Reboot**: Uses `inotifyd` to watch module enable/disable state and start/stop the proxy immediately.
-- **WebUI Dashboard**: Built-in WebUI redirects to [Yacd](https://yacd.metacubex.one/#/proxies), and you can also use the official [MetaCubeXD](https://metacubex.github.io/metacubexd/) dashboard for node and connection management.
+- **WebUI Console**: Built-in KernelSU / APatch WebUI with live kernel status, online `/data/clash/config.yaml` editor (line numbers, unsaved indicator, save & restart), one-tap redirects to [Yacd](https://yacd.metacubex.one/#/proxies) and [MetaCubeXD](https://metacubex.github.io/metacubexd/), and automatic system light/dark mode adaptation.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ The module does not bundle large kernel binaries or rule databases locally. Duri
 1. Download the latest `Clash.Mihomo.zip` from [Releases](https://github.com/Chuhe2333/Clash.Mihomo/releases).
 2. Flash the zip in Magisk / KernelSU / APatch.
 3. Wait for `customize.sh` to download and extract the Mihomo core, GeoIP/GeoSite files, and set permissions.
-4. Edit `/data/clash/config.yaml` with your proxies or `proxy-providers`.
+4. Edit `/data/clash/config.yaml` (or edit it directly in the KernelSU / APatch **WebUI** after reboot) with your proxies or `proxy-providers`.
 5. Reboot your device.
 
 ## Configuration
@@ -51,7 +51,7 @@ The module does not bundle large kernel binaries or rule databases locally. Duri
 
 - **Toggle Proxy**: Enable or disable the module switch in your root manager without rebooting.
 - **Restart Core**: Tap the **Action** button on the module card to run `action.sh`.
-- **Dashboard**: Open [Yacd](https://yacd.metacubex.one/#/proxies) or [MetaCubeXD](https://metacubex.github.io/metacubexd/) (API endpoint: `http://127.0.0.1:9090`).
+- **WebUI & Dashboards**: Open the module **WebUI** in KernelSU / APatch to check core status, edit and save `/data/clash/config.yaml` (with one-tap save & restart), or jump to [Yacd](https://yacd.metacubex.one/#/proxies) / [MetaCubeXD](https://metacubex.github.io/metacubexd/) (API endpoint: `http://127.0.0.1:9090`).
 - **Manual CLI Control**:
   ```sh
   # Start core and rules

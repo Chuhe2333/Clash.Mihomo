@@ -17,7 +17,7 @@
 - **云端拉取规则库**：刷入时自动下载最新版 `GeoIP.dat` 和 `GeoSite.dat`。
 - **一键重启内核**：提供 `action.sh`，可在 Magisk / KernelSU / APatch 模块列表点击操作按钮直接重启内核与规则。
 - **免重启开关代理**：通过 `inotifyd` 监听模块启用/禁用状态，在管理器中拨动开关即可实时启停代理。
-- **WebUI 面板**：支持 KernelSU / APatch WebUI 直接跳转至 [Yacd](https://yacd.metacubex.one/#/proxies) 面板，也可使用官方 [MetaCubeXD](https://metacubex.github.io/metacubexd/) 面板管理节点与连接。
+- **WebUI 控制台**：支持 KernelSU / APatch WebUI 在线编辑 `/data/clash/config.yaml`（含行号、未保存提示与一键保存重启内核）、快捷跳转 [Yacd](https://yacd.metacubex.one/#/proxies) 与 [MetaCubeXD](https://metacubex.github.io/metacubexd/) 面板，并自动适配系统浅色 / 深色模式。
 
 ## 安装要求
 
@@ -30,7 +30,7 @@
 1. 前往 [Releases](https://github.com/Chuhe2333/Clash.Mihomo/releases) 下载最新的 `Clash.Mihomo.zip`。
 2. 在 Magisk / KernelSU / APatch 中选择从本地安装该压缩包。
 3. 等待刷入脚本自动下载并解压 Mihomo 内核、规则文件及设置权限。
-4. 编辑 `/data/clash/config.yaml` 填入你的节点或订阅（`proxy-providers`）。
+4. 编辑 `/data/clash/config.yaml`（也可刷入重启后直接在 KernelSU / APatch 的 **WebUI** 中修改）填入你的节点或订阅（`proxy-providers`）。
 5. 重启手机生效。
 
 ## 配置文件说明
@@ -51,7 +51,7 @@
 
 - **实时启停代理**：在管理器中直接关闭或开启模块开关，无需重启手机。
 - **一键重启内核**：在管理器中点击模块的 **Action / 操作** 按钮，执行 `action.sh` 重启内核并重新应用规则。
-- **管理面板**：访问 [Yacd](https://yacd.metacubex.one/#/proxies) 或 [MetaCubeXD](https://metacubex.github.io/metacubexd/)（后端 API：`http://127.0.0.1:9090`）。
+- **WebUI 与管理面板**：在 KernelSU / APatch 中打开模块 **WebUI** 可查看内核运行状态、直接修改并保存 `/data/clash/config.yaml`（支持保存并重启内核），或一键跳转 [Yacd](https://yacd.metacubex.one/#/proxies) / [MetaCubeXD](https://metacubex.github.io/metacubexd/) 面板（后端 API：`http://127.0.0.1:9090`）。
 - **手动命令行控制**：
   ```sh
   # 启动内核与规则
@@ -78,7 +78,7 @@ Clash.Mihomo/
 │   ├── config.yaml           # 订阅与规则模板
 │   ├── template              # TUN 与 DNS 基础模板
 │   └── scripts/              # 服务、路由、工具与开关监听脚本
-├── webroot/                  # WebUI 跳转页
+├── webroot/                  # WebUI 控制台（config.yaml 编辑与面板跳转）
 ├── action.sh                 # 管理器一键重启内核脚本
 ├── cacert.pem                # CA 根证书
 ├── customize.sh              # 刷入安装与云端下载脚本
