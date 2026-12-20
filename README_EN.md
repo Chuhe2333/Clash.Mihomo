@@ -1,8 +1,17 @@
+<div align="center">
+
+<img src="assets/icon.png" alt="Clash.Mihomo" width="128" />
+
 # Clash.Mihomo
+
+**A TUN-only transparent proxy module for Android (Magisk / KernelSU / APatch)**
 
 [中文](./README.md) | **English**
 
-A **TUN-only** transparent proxy module for Android, compatible with **Magisk / KernelSU / APatch**.
+</div>
+
+---
+
 - Original authors & contributors: `kalasutra / MC2K / Chuhe`
 
 The module does not bundle large kernel binaries or rule databases locally. During installation, it automatically fetches the latest [Mihomo Prerelease-Alpha](https://github.com/MetaCubeX/mihomo/releases/tag/Prerelease-Alpha) core and `GeoIP.dat` / `GeoSite.dat` from [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat).

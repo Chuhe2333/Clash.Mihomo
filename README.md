@@ -1,8 +1,17 @@
+<div align="center">
+
+<img src="assets/icon.png" alt="Clash.Mihomo" width="128" />
+
 # Clash.Mihomo
+
+**基于 TUN 模式的 Android 透明代理模块（Magisk / KernelSU / APatch）**
 
 **中文** | [English](./README_EN.md)
 
-基于 **TUN 模式** 的 Android 透明代理模块，支持 **Magisk / KernelSU / APatch**。
+</div>
+
+---
+
 - 原作者及贡献者：`kalasutra / MC2K / Chuhe`
 
 模块本身不内置庞大的内核与规则文件，刷入时自动联网从 GitHub 拉取最新 [Mihomo Prerelease-Alpha](https://github.com/MetaCubeX/mihomo/releases/tag/Prerelease-Alpha) 内核以及 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 的 `GeoIP.dat`、`GeoSite.dat`。
