@@ -43,7 +43,6 @@
 | `/data/clash/config.yaml` | 节点、订阅（`proxy-providers`）、策略组与分流规则 |
 | `/data/clash/template` | 基础运行配置模板（端口、DNS、TUN、Sniffer 等），启动时会自动与 `config.yaml` 合并 |
 | `/data/clash/clash.config` | 模块运行参数（黑白名单模式、IPv6、自动更新订阅/GeoX 开关与定时等） |
-| `/data/clash/packages.list` | 分应用代理名单（每行一个应用包名，配合 `clash.config` 中的 `mode="blacklist"` / `"whitelist"` 使用） |
 | `/data/clash/run/run.logs` | 模块启停与脚本运行日志 |
 | `/data/clash/run/kernel.log` | Mihomo 内核输出日志 |
 

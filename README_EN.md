@@ -43,7 +43,6 @@ The module does not bundle large kernel binaries or rule databases locally. Duri
 | `/data/clash/config.yaml` | Proxies, `proxy-providers`, proxy groups, and routing rules |
 | `/data/clash/template` | Base runtime template (ports, DNS, TUN, Sniffer, etc.), automatically merged with `config.yaml` on startup |
 | `/data/clash/clash.config` | Module settings (blacklist/whitelist mode, IPv6, auto-update schedules) |
-| `/data/clash/packages.list` | Per-app proxy list (one package name per line, used with `mode="blacklist"` / `"whitelist"`) |
 | `/data/clash/run/run.logs` | Module startup and script logs |
 | `/data/clash/run/kernel.log` | Mihomo core runtime log |
 
