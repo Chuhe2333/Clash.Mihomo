@@ -43,6 +43,6 @@ jobs:
         run: |
           gh release delete "${TAG_NAME}" --yes || true
           gh release create "${TAG_NAME}" Clash.Mihomo.zip \
-            --title "Clash.Mihomo ${TAG_NAME}" \
+            --title "Clash.Mihomo" \
             --notes "Clash.Mihomo 纯 TUN 模式透明代理模块（刷入时自动从 GitHub 在线下载 Mihomo Prerelease-Alpha 内核与 MetaCubeX GeoIP/GeoSite 规则库）。" \
             --latest
