@@ -3,6 +3,7 @@
 [中文](./README.md) | **English**
 
 A **TUN-only** transparent proxy module for Android, compatible with **Magisk / KernelSU / APatch**.
+- Original authors & contributors: `kalasutra / MC2K / Chuhe`
 
 The module does not bundle large kernel binaries or rule databases locally. During installation, it automatically fetches the latest [Mihomo Prerelease-Alpha](https://github.com/MetaCubeX/mihomo/releases/tag/Prerelease-Alpha) core and `GeoIP.dat` / `GeoSite.dat` from [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat).
 
@@ -42,7 +43,7 @@ The module does not bundle large kernel binaries or rule databases locally. Duri
 | :--- | :--- |
 | `/data/clash/config.yaml` | Proxies, `proxy-providers`, proxy groups, and routing rules |
 | `/data/clash/template` | Base runtime template (ports, DNS, TUN, Sniffer, etc.), automatically merged with `config.yaml` on startup |
-| `/data/clash/clash.config` | Module settings (blacklist/whitelist mode, IPv6, auto-update schedules) |
+| `/data/clash/clash.config` | Module settings (IPv6, auto-update schedules) |
 | `/data/clash/run/run.logs` | Module startup and script logs |
 | `/data/clash/run/kernel.log` | Mihomo core runtime log |
 
@@ -72,4 +73,4 @@ The module does not bundle large kernel binaries or rule databases locally. Duri
 - [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)
 - [MetaCubeX/Yacd-meta: Yet Another Clash Dashboard](https://github.com/MetaCubeX/Yacd-meta)
 - [MetaCubeX/metacubexd: Mihomo Dashboard, The Official One, XD](https://github.com/MetaCubeX/metacubexd)
-- Original authors & contributors: `kalasutra / MC2K / Chuhe`
+
