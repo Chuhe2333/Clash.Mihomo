@@ -3,6 +3,7 @@
 **中文** | [English](./README_EN.md)
 
 基于 **TUN 模式** 的 Android 透明代理模块，支持 **Magisk / KernelSU / APatch**。
+- 原作者及贡献者：`kalasutra / MC2K / Chuhe`
 
 模块本身不内置庞大的内核与规则文件，刷入时自动联网从 GitHub 拉取最新 [Mihomo Prerelease-Alpha](https://github.com/MetaCubeX/mihomo/releases/tag/Prerelease-Alpha) 内核以及 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 的 `GeoIP.dat`、`GeoSite.dat`。
 
@@ -22,7 +23,6 @@
 ## 安装要求
 
 - 已获取 Root 权限（Magisk / KernelSU / APatch）
-- 设备内核支持 TUN（`/dev/tun`）
 - **刷入模块时手机需保持可访问 GitHub 的网络环境**（用于在线下载内核与 GeoIP/GeoSite 规则文件）
 
 ## 安装步骤
@@ -93,4 +93,4 @@ Clash.Mihomo/
 - [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)
 - [MetaCubeX/Yacd-meta: Yet Another Clash Dashboard](https://github.com/MetaCubeX/Yacd-meta)
 - [MetaCubeX/metacubexd: Mihomo Dashboard, The Official One, XD](https://github.com/MetaCubeX/metacubexd)
-- 原作者及贡献者：`kalasutra / MC2K / Chuhe`
+
