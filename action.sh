@@ -5,7 +5,9 @@ MODDIR="${0%/*}"
 
 scripts_dir="/data/clash/scripts"
 clash_data_dir="/data/clash"
-. "${clash_data_dir}/clash.config"
+Clash_run_path="${clash_data_dir}/run"
+Clash_pid_file="${Clash_run_path}/clash.pid"
+CFM_logs_file="${Clash_run_path}/run.logs"
 
 system_uid="1000"
 system_gid="1000"
@@ -71,9 +73,9 @@ curl_download() {
     url="$1"
     out="$2"
     if [ -f "${cacert_file}" ]; then
-        "${curl_bin}" -fL -# --connect-timeout 15 --retry 3 --cacert "${cacert_file}" "${url}" -o "${out}" 2>&1
+        "${curl_bin}" -fSL --connect-timeout 15 --retry 3 --cacert "${cacert_file}" "${url}" -o "${out}" 2>&1
     else
-        "${curl_bin}" -fL -# --connect-timeout 15 --retry 3 "${url}" -o "${out}" 2>&1
+        "${curl_bin}" -fSL --connect-timeout 15 --retry 3 "${url}" -o "${out}" 2>&1
     fi
 }
 
