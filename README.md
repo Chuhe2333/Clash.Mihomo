@@ -25,7 +25,7 @@
   - `x64` → `mihomo-android-amd64`
   - `x86` → `mihomo-android-386`
 - **云端拉取规则库**：刷入时自动下载最新版 `GeoIP.dat` 和 `GeoSite.dat`。
-- **一键重启内核**：提供 `action.sh`，可在 Magisk / KernelSU / APatch 模块列表点击操作按钮直接重启内核与规则。
+- **一键在线更新（`action.sh`）**：在 Magisk / KernelSU / APatch 模块列表点击操作按钮，自动在线更新最新 Mihomo `Prerelease-Alpha` 内核与 `GeoIP.dat` / `GeoSite.dat`，同步更新版本号到 `module.prop` 并重启生效；任意环节失败自动回退旧版本，保障代理不中断。
 - **免重启开关代理**：通过 `inotifyd` 监听模块启用/禁用状态，在管理器中拨动开关即可实时启停代理。
 - **WebUI 控制台**：支持 KernelSU / APatch WebUI 在线编辑 `/data/clash/config.yaml`（含行号、未保存提示与一键保存重启内核）、快捷跳转 [Yacd](https://yacd.metacubex.one/#/proxies) 与 [MetaCubeXD](https://metacubex.github.io/metacubexd/) 面板，并自动适配系统浅色 / 深色模式。
 

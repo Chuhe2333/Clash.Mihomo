@@ -25,7 +25,7 @@ The module does not bundle large kernel binaries or rule databases locally. Duri
   - `x64` → `mihomo-android-amd64`
   - `x86` → `mihomo-android-386`
 - **Online GeoData Download**: Fetches the latest `GeoIP.dat` and `GeoSite.dat` on install.
-- **One-Tap Restart (`action.sh`)**: Tap the Action button in Magisk / KernelSU / APatch to restart Mihomo and reapply routing rules.
+- **One-Tap Online Update (`action.sh`)**: Tap the Action button in Magisk / KernelSU / APatch to fetch and verify the latest Mihomo `Prerelease-Alpha` core and `GeoIP.dat` / `GeoSite.dat`, sync the version to `module.prop`, and restart; automatically rolls back to the previous working version if any step fails.
 - **Live Toggle Without Reboot**: Uses `inotifyd` to watch module enable/disable state and start/stop the proxy immediately.
 - **WebUI Console**: Built-in KernelSU / APatch WebUI with live kernel status, online `/data/clash/config.yaml` editor (line numbers, unsaved indicator, save & restart), one-tap redirects to [Yacd](https://yacd.metacubex.one/#/proxies) and [MetaCubeXD](https://metacubex.github.io/metacubexd/), and automatic system light/dark mode adaptation.
 
