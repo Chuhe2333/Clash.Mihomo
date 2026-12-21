@@ -59,7 +59,7 @@ The module does not bundle large kernel binaries or rule databases locally. Duri
 ## Usage
 
 - **Toggle Proxy**: Enable or disable the module switch in your root manager without rebooting.
-- **Restart Core**: Tap the **Action** button on the module card to run `action.sh`.
+- **One-Tap Online Update**: Tap the **Action** button on the module card to run `action.sh`, which updates the Mihomo core and `GeoIP.dat` / `GeoSite.dat`, syncs the version to `module.prop`, and restarts (automatically rolls back on failure).
 - **WebUI & Dashboards**: Open the module **WebUI** in KernelSU / APatch to check core status, edit and save `/data/clash/config.yaml` (with one-tap save & restart), or jump to [Yacd](https://yacd.metacubex.one/#/proxies) / [MetaCubeXD](https://metacubex.github.io/metacubexd/) (API endpoint: `http://127.0.0.1:9090`).
 - **Manual CLI Control**:
   ```sh

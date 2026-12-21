@@ -58,7 +58,7 @@
 ## 使用方法
 
 - **实时启停代理**：在管理器中直接关闭或开启模块开关，无需重启手机。
-- **一键重启内核**：在管理器中点击模块的 **Action / 操作** 按钮，执行 `action.sh` 重启内核并重新应用规则。
+- **一键在线更新**：在管理器中点击模块的 **Action / 操作** 按钮，执行 `action.sh` 在线更新最新 Mihomo 内核与 `GeoIP.dat` / `GeoSite.dat`，同步版本号到 `module.prop` 并重启生效（失败自动回退旧版本）。
 - **WebUI 与管理面板**：在 KernelSU / APatch 中打开模块 **WebUI** 可查看内核运行状态、直接修改并保存 `/data/clash/config.yaml`（支持保存并重启内核），或一键跳转 [Yacd](https://yacd.metacubex.one/#/proxies) / [MetaCubeXD](https://metacubex.github.io/metacubexd/) 面板（后端 API：`http://127.0.0.1:9090`）。
 - **手动命令行控制**：
   ```sh
@@ -87,7 +87,7 @@ Clash.Mihomo/
 │   ├── template              # TUN 与 DNS 基础模板
 │   └── scripts/              # 服务、路由、工具与开关监听脚本
 ├── webroot/                  # WebUI 控制台（config.yaml 编辑与面板跳转）
-├── action.sh                 # 管理器一键重启内核脚本
+├── action.sh                 # 管理器一键更新内核与 GeoX 脚本（含失败自动回退）
 ├── cacert.pem                # CA 根证书
 ├── customize.sh              # 刷入安装与云端下载脚本
 ├── module.prop               # 模块元数据
