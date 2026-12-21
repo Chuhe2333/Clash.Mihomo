@@ -21,9 +21,18 @@
         </div>
       </div>
 
-      <div id="kernel-status" class="status-pill" data-state="checking" role="status" aria-live="polite">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span class="status-label">检测中…</span>
+      <div class="topbar-actions">
+        <div id="kernel-status" class="status-pill" data-state="checking" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">检测中…</span>
+        </div>
+        <button id="open-logs-btn" class="log-mini-btn" type="button" aria-label="查看运行日志">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+            <path d="M14 2v6h6M8 13h8M8 17h5"/>
+          </svg>
+          <span>日志</span>
+        </button>
       </div>
     </header>
 
@@ -33,7 +42,6 @@
         <section class="section" aria-labelledby="dashboards-heading">
           <div class="section-header">
             <h2 id="dashboards-heading">管理面板</h2>
-            <span class="section-hint">外部面板快捷跳转</span>
           </div>
 
           <div class="dashboard-grid">
@@ -80,7 +88,6 @@
         <section class="section" aria-labelledby="configs-heading">
           <div class="section-header">
             <h2 id="configs-heading">配置编辑</h2>
-            <span class="section-hint">点击进入二级代码编辑页</span>
           </div>
 
           <div class="dashboard-grid">
@@ -93,7 +100,7 @@
               </span>
               <span class="card-body">
                 <span class="card-title">配置文件</span>
-                <span class="card-desc">/data/clash/template · TUN / DNS 模板</span>
+                <span class="card-desc">TUN / DNS 模板</span>
               </span>
               <span class="card-arrow" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -111,7 +118,7 @@
               </span>
               <span class="card-body">
                 <span class="card-title">订阅与规则</span>
-                <span class="card-desc">/data/clash/config.yaml · 节点与分流</span>
+                <span class="card-desc">节点与分流</span>
               </span>
               <span class="card-arrow" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -197,8 +204,50 @@
               <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
               <path d="M16 16h5v5"/>
             </svg>
-            <span>重启内核</span>
+            <span id="restart-btn-label">重启内核</span>
           </button>
+        </div>
+      </section>
+
+      <!-- 日志查看页 -->
+      <section id="log-view" class="section log-section" aria-labelledby="log-heading" hidden>
+        <div class="subpage-bar">
+          <button id="log-back-btn" class="icon-btn" type="button" aria-label="返回">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+            <span>返回</span>
+          </button>
+
+          <div class="section-title-group">
+            <h2 id="log-heading">运行日志</h2>
+            <code id="log-path-badge" class="path-badge">/data/clash/run/run.logs</code>
+          </div>
+
+          <button id="log-reload-btn" class="icon-btn" type="button" aria-label="刷新日志">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <path d="M21 3v6h-6"/>
+            </svg>
+            <span>刷新</span>
+          </button>
+        </div>
+
+        <div class="log-tabs" role="tablist" aria-label="日志类型">
+          <button id="tab-run-log" class="log-tab is-active" type="button" role="tab" aria-selected="true" data-log-key="run">
+            运行日志
+          </button>
+          <button id="tab-kernel-log" class="log-tab" type="button" role="tab" aria-selected="false" data-log-key="kernel">
+            内核日志
+          </button>
+        </div>
+
+        <div class="editor-card">
+          <pre id="log-content" class="log-viewer">正在读取日志…</pre>
+          <div class="editor-meta">
+            <span id="log-stats" class="meta-text">0 行</span>
+            <span class="meta-hint">默认展示最近 300 行</span>
+          </div>
         </div>
       </section>
     </main>

@@ -1,10 +1,28 @@
 (() => {
   const PID_FILE = "/data/clash/run/clash.pid";
-  const RESTART_CMD =
-    "/data/clash/scripts/clash.service -k >/dev/null 2>&1; " +
-    "/data/clash/scripts/clash.iptables -k >/dev/null 2>&1; " +
-    `rm -f "${PID_FILE}"; sleep 1; ` +
-    "/data/clash/scripts/clash.service -s && /data/clash/scripts/clash.iptables -s";
+  const RESTART_SCRIPT_FILE = "/data/clash/run/webui_restart.sh";
+  const RESTART_STATUS_FILE = "/data/clash/run/webui_restart.status";
+
+  const LOG_SOURCES = {
+    run: {
+      key: "run",
+      title: "运行日志",
+      path: "/data/clash/run/run.logs",
+      sample: `[13:30:01]info: Clash内核已启动.
+[13:30:02]info: 开启Tun模式.
+[13:30:02]info: iptables规则已应用.
+`,
+    },
+    kernel: {
+      key: "kernel",
+      title: "内核日志",
+      path: "/data/clash/run/kernel.log",
+      sample: `time="2026-12-21T13:30:01+08:00" level=info msg="Start initial configuration in progress"
+time="2026-12-21T13:30:01+08:00" level=info msg="RESTful API listening at: [::]:9090"
+time="2026-12-21T13:30:01+08:00" level=info msg="Tun adapter listening at: Mihomo(198.18.0.1)"
+`,
+    },
+  };
 
   const TARGETS = {
     template: {
@@ -46,11 +64,21 @@ rules:
 
   const homeView = document.getElementById("home-view");
   const editorView = document.getElementById("editor-view");
+  const logView = document.getElementById("log-view");
   const openTemplateBtn = document.getElementById("open-template-btn");
   const openConfigBtn = document.getElementById("open-config-btn");
+  const openLogsBtn = document.getElementById("open-logs-btn");
   const backBtn = document.getElementById("back-btn");
   const editorHeading = document.getElementById("editor-heading");
   const editorPathBadge = document.getElementById("editor-path-badge");
+
+  const logBackBtn = document.getElementById("log-back-btn");
+  const logReloadBtn = document.getElementById("log-reload-btn");
+  const logHeading = document.getElementById("log-heading");
+  const logPathBadge = document.getElementById("log-path-badge");
+  const logContent = document.getElementById("log-content");
+  const logStats = document.getElementById("log-stats");
+  const logTabs = Array.from(document.querySelectorAll(".log-tab"));
 
   const editor = document.getElementById("config-editor");
   const lineNumbers = document.getElementById("line-numbers");
@@ -63,13 +91,18 @@ rules:
   const reloadBtn = document.getElementById("reload-btn");
   const saveBtn = document.getElementById("save-btn");
   const restartBtn = document.getElementById("restart-btn");
+  const restartBtnLabel = document.getElementById("restart-btn-label");
   const toastEl = document.getElementById("toast");
   const toastIcon = document.getElementById("toast-icon");
   const toastMessage = document.getElementById("toast-message");
 
   let currentTarget = null;
+  let currentLogKey = "run";
+  let returnViewFromLog = "home";
   let savedContent = "";
   let isBusy = false;
+  let isRestarting = false;
+  let restartPollTimer = null;
   let toastTimer = null;
   let callbackSeq = 0;
 
@@ -159,7 +192,15 @@ rules:
     backBtn.disabled = busy;
     reloadBtn.disabled = busy;
     saveBtn.disabled = busy;
-    restartBtn.disabled = busy;
+    restartBtn.disabled = busy || isRestarting;
+  }
+
+  function setRestarting(restarting) {
+    isRestarting = restarting;
+    restartBtn.disabled = isBusy || restarting;
+    if (restartBtnLabel) {
+      restartBtnLabel.textContent = restarting ? "重启中…" : "重启内核";
+    }
   }
 
   function updateEditorDecorations() {
@@ -219,6 +260,7 @@ rules:
     updateEditorDecorations();
 
     homeView.hidden = true;
+    logView.hidden = true;
     editorView.hidden = false;
     loadCurrentFile(true);
   }
@@ -231,8 +273,85 @@ rules:
     }
     currentTarget = null;
     editorView.hidden = true;
+    logView.hidden = true;
     homeView.hidden = false;
     refreshKernelStatus();
+  }
+
+  function updateLogTabUI() {
+    logTabs.forEach((tab) => {
+      const active = tab.dataset.logKey === currentLogKey;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+    });
+  }
+
+  async function loadCurrentLog(silent = false) {
+    const source = LOG_SOURCES[currentLogKey] || LOG_SOURCES.run;
+    logHeading.textContent = source.title;
+    logPathBadge.textContent = source.path;
+    updateLogTabUI();
+
+    if (!hasKsuBridge()) {
+      logContent.textContent = source.sample;
+      const lines = source.sample.trim() ? source.sample.trimEnd().split("\n").length : 0;
+      logStats.textContent = `${lines} 行（预览）`;
+      logContent.scrollTop = logContent.scrollHeight;
+      return;
+    }
+
+    logReloadBtn.disabled = true;
+    try {
+      const cmd = `if [ ! -f "${source.path}" ]; then exit 2; fi; BUSYBOX=$(cat /data/adb/modules/Clash.Mihomo/busybox 2>/dev/null); if command -v base64 >/dev/null 2>&1; then tail -n 300 "${source.path}" | base64 | tr -d '\\r\\n'; elif [ -x "$BUSYBOX" ]; then "$BUSYBOX" tail -n 300 "${source.path}" | "$BUSYBOX" base64 | tr -d '\\r\\n'; else tail -n 300 "${source.path}"; fi`;
+      const res = await ksuExec(cmd);
+      if (res.errno === 0) {
+        let text = "";
+        try {
+          text = base64ToUtf8(res.stdout);
+        } catch {
+          text = res.stdout;
+        }
+        const trimmed = text.trimEnd();
+        logContent.textContent = trimmed || "（日志为空）";
+        const lines = trimmed ? trimmed.split("\n").length : 0;
+        logStats.textContent = `${lines} 行`;
+        logContent.scrollTop = logContent.scrollHeight;
+        if (!silent) showToast(`已刷新${source.title}`, "success", 1800);
+      } else if (res.errno === 2) {
+        logContent.textContent = `未找到日志文件：${source.path}`;
+        logStats.textContent = "0 行";
+      } else {
+        logContent.textContent = `读取日志失败：${res.stderr.trim() || "请检查 Root 权限"}`;
+        logStats.textContent = "读取失败";
+      }
+    } catch (err) {
+      logContent.textContent = `读取日志异常：${err.message}`;
+      logStats.textContent = "读取异常";
+    } finally {
+      logReloadBtn.disabled = false;
+    }
+  }
+
+  function openLogPage() {
+    if (!logView.hidden) {
+      loadCurrentLog(false);
+      return;
+    }
+    returnViewFromLog = !editorView.hidden ? "editor" : "home";
+    homeView.hidden = true;
+    editorView.hidden = true;
+    logView.hidden = false;
+    loadCurrentLog(true);
+  }
+
+  function closeLogPage() {
+    logView.hidden = true;
+    if (returnViewFromLog === "editor" && currentTarget) {
+      editorView.hidden = false;
+    } else {
+      homeView.hidden = false;
+      refreshKernelStatus();
+    }
   }
 
   async function loadCurrentFile(silent = false) {
@@ -345,34 +464,116 @@ rules:
     }
   }
 
+  function stopRestartPolling() {
+    if (restartPollTimer) {
+      clearTimeout(restartPollTimer);
+      restartPollTimer = null;
+    }
+  }
+
+  function pollRestartStatus(jobId, attempt = 0) {
+    stopRestartPolling();
+    const maxAttempts = 25;
+
+    restartPollTimer = setTimeout(async () => {
+      try {
+        const res = await ksuExec(`cat "${RESTART_STATUS_FILE}" 2>/dev/null`);
+        const status = res.errno === 0 ? res.stdout.trim() : "";
+
+        if (status === `ok:${jobId}`) {
+          setRestarting(false);
+          await refreshKernelStatus();
+          if (!logView.hidden) loadCurrentLog(true);
+          showToast("Mihomo 内核重启成功", "success", 3000);
+          return;
+        }
+
+        if (status === `fail:${jobId}`) {
+          setRestarting(false);
+          await refreshKernelStatus();
+          if (!logView.hidden) loadCurrentLog(true);
+          showToast("内核重启失败，可点击右上角“日志”查看详情", "error", 4800);
+          return;
+        }
+      } catch {
+        // Ignore transient poll errors and retry until timeout
+      }
+
+      if (attempt + 1 < maxAttempts) {
+        pollRestartStatus(jobId, attempt + 1);
+      } else {
+        setRestarting(false);
+        await refreshKernelStatus();
+        showToast("重启脚本仍在后台执行，可点击“日志”查看进度", "warn", 4200);
+      }
+    }, 800);
+  }
+
   async function handleRestartKernel() {
-    if (isBusy) return;
+    if (isBusy || isRestarting) return;
     if (!hasKsuBridge()) {
       showToast("浏览器预览模式无法重启内核，请在 KernelSU / APatch 中打开", "warn", 3600);
       return;
     }
 
-    setBusy(true);
+    const jobId = `${Date.now()}_${++callbackSeq}`;
+    setRestarting(true);
+    setKernelStatus("checking", "重启中…");
+
+    const launchCmd = [
+      `mkdir -p /data/clash/run`,
+      `printf 'running:%s\\n' '${jobId}' > "${RESTART_STATUS_FILE}"`,
+      `cat <<'EOF' > "${RESTART_SCRIPT_FILE}"
+#!/system/bin/sh
+JOB_ID="$1"
+STATUS_FILE="${RESTART_STATUS_FILE}"
+PID_FILE="${PID_FILE}"
+/data/clash/scripts/clash.service -k >/dev/null 2>&1
+/data/clash/scripts/clash.iptables -k >/dev/null 2>&1
+rm -f "\${PID_FILE}"
+sleep 1
+if /data/clash/scripts/clash.service -s >/dev/null 2>&1 && /data/clash/scripts/clash.iptables -s >/dev/null 2>&1; then
+  printf 'ok:%s\\n' "\${JOB_ID}" > "\${STATUS_FILE}"
+else
+  printf 'fail:%s\\n' "\${JOB_ID}" > "\${STATUS_FILE}"
+fi
+EOF`,
+      `chmod 0755 "${RESTART_SCRIPT_FILE}"`,
+      `if command -v setsid >/dev/null 2>&1; then setsid sh "${RESTART_SCRIPT_FILE}" '${jobId}' </dev/null >/dev/null 2>&1 & else nohup sh "${RESTART_SCRIPT_FILE}" '${jobId}' </dev/null >/dev/null 2>&1 & fi`,
+    ].join("\n");
+
     try {
-      showToast("正在重启 Mihomo 内核…", "info", 6000);
-      const res = await ksuExec(RESTART_CMD);
-      await refreshKernelStatus();
+      const res = await ksuExec(launchCmd);
       if (res.errno === 0) {
-        showToast("Mihomo 内核重启成功", "success", 3000);
+        showToast("已提交后台重启任务，等待内核恢复…", "info", 3200);
+        pollRestartStatus(jobId, 0);
       } else {
+        setRestarting(false);
+        await refreshKernelStatus();
         const detail = (res.stderr || res.stdout || "").trim().split("\n").pop();
-        showToast(`内核重启失败${detail ? `：${detail}` : ""}`, "error", 4800);
+        showToast(`启动重启脚本失败${detail ? `：${detail}` : ""}`, "error", 4200);
       }
     } catch (err) {
+      setRestarting(false);
+      await refreshKernelStatus();
       showToast(`重启异常：${err.message}`, "error", 4200);
-    } finally {
-      setBusy(false);
     }
   }
 
   openTemplateBtn.addEventListener("click", () => openEditorPage("template"));
   openConfigBtn.addEventListener("click", () => openEditorPage("config"));
+  openLogsBtn.addEventListener("click", openLogPage);
   backBtn.addEventListener("click", goHome);
+  logBackBtn.addEventListener("click", closeLogPage);
+  logReloadBtn.addEventListener("click", () => loadCurrentLog(false));
+  logTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const nextKey = tab.dataset.logKey;
+      if (!nextKey || nextKey === currentLogKey) return;
+      currentLogKey = nextKey;
+      loadCurrentLog(true);
+    });
+  });
 
   editor.addEventListener("input", updateEditorDecorations);
   editor.addEventListener("scroll", () => {

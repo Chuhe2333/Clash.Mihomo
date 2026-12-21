@@ -27,7 +27,7 @@ start_clash() {
         done
     fi
 
-    echo "------------------------------------" > ${CFM_logs_file}
+    : > ${CFM_logs_file}
     
     pid=`cat ${Clash_pid_file} 2> /dev/null`
     if (cat /proc/${pid}/cmdline | grep -q clash) ; then
@@ -80,7 +80,7 @@ start_clash() {
             ln -sf /dev/tun /dev/net/tun
             mv /data/clash/run/kernel.log /data/clash/run/kernel.old.log 2>/dev/null
             ulimit -SHn 1000000
-            nohup ${busybox_path} setuidgid ${Clash_user_group} ${Clash_bin_path} -d ${Clash_data_dir} -f ${temporary_config_file} > /data/clash/run/kernel.log 2>&1 &
+            nohup ${busybox_path} setuidgid ${Clash_user_group} ${Clash_bin_path} -d ${Clash_data_dir} -f ${temporary_config_file} </dev/null > /data/clash/run/kernel.log 2>&1 &
             echo -n $! > ${Clash_pid_file}
             ${scripts_dir}/clash.tool -l
             echo [`TZ=Asia/Shanghai date "+%H:%M:%S"`]"info: Clash内核已启动." >> ${CFM_logs_file}
