@@ -99,6 +99,7 @@ rules:
   let currentTarget = null;
   let currentLogKey = "run";
   let returnViewFromLog = "home";
+  let skipNextPopConfirm = false;
   let savedContent = "";
   let isBusy = false;
   let isRestarting = false;
@@ -248,7 +249,23 @@ rules:
     }
   }
 
-  function openEditorPage(targetKey) {
+  function pushViewHistory(state, hash) {
+    try {
+      window.history.pushState(state, "", hash);
+    } catch {
+      // Ignore history restrictions in constrained WebViews
+    }
+  }
+
+  function showHomeView() {
+    currentTarget = null;
+    editorView.hidden = true;
+    logView.hidden = true;
+    homeView.hidden = false;
+    refreshKernelStatus();
+  }
+
+  function openEditorPage(targetKey, fromHistory = false) {
     const target = TARGETS[targetKey];
     if (!target) return;
     currentTarget = target;
@@ -262,20 +279,34 @@ rules:
     homeView.hidden = true;
     logView.hidden = true;
     editorView.hidden = false;
+    if (!fromHistory) {
+      pushViewHistory({ view: "editor", target: targetKey }, `#editor-${targetKey}`);
+    }
     loadCurrentFile(true);
   }
 
-  function goHome() {
-    if (isBusy) return;
+  function goHome(fromPopState = false) {
+    if (isBusy) {
+      if (fromPopState && currentTarget) {
+        pushViewHistory({ view: "editor", target: currentTarget.key }, `#editor-${currentTarget.key}`);
+      }
+      return;
+    }
     if (currentTarget && editor.value !== savedContent) {
       const ok = window.confirm("当前有未保存的修改，确定返回主页并丢弃修改吗？");
-      if (!ok) return;
+      if (!ok) {
+        if (fromPopState) {
+          pushViewHistory({ view: "editor", target: currentTarget.key }, `#editor-${currentTarget.key}`);
+        }
+        return;
+      }
     }
-    currentTarget = null;
-    editorView.hidden = true;
-    logView.hidden = true;
-    homeView.hidden = false;
-    refreshKernelStatus();
+    if (!fromPopState && window.history.state && window.history.state.view === "editor") {
+      skipNextPopConfirm = true;
+      window.history.back();
+      return;
+    }
+    showHomeView();
   }
 
   function updateLogTabUI() {
@@ -332,7 +363,7 @@ rules:
     }
   }
 
-  function openLogPage() {
+  function openLogPage(fromHistory = false) {
     if (!logView.hidden) {
       loadCurrentLog(false);
       return;
@@ -341,10 +372,17 @@ rules:
     homeView.hidden = true;
     editorView.hidden = true;
     logView.hidden = false;
+    if (!fromHistory) {
+      pushViewHistory({ view: "log", from: returnViewFromLog }, "#logs");
+    }
     loadCurrentLog(true);
   }
 
-  function closeLogPage() {
+  function closeLogPage(fromPopState = false) {
+    if (!fromPopState && window.history.state && window.history.state.view === "log") {
+      window.history.back();
+      return;
+    }
     logView.hidden = true;
     if (returnViewFromLog === "editor" && currentTarget) {
       editorView.hidden = false;
@@ -562,9 +600,9 @@ EOF`,
 
   openTemplateBtn.addEventListener("click", () => openEditorPage("template"));
   openConfigBtn.addEventListener("click", () => openEditorPage("config"));
-  openLogsBtn.addEventListener("click", openLogPage);
-  backBtn.addEventListener("click", goHome);
-  logBackBtn.addEventListener("click", closeLogPage);
+  openLogsBtn.addEventListener("click", () => openLogPage(false));
+  backBtn.addEventListener("click", () => goHome(false));
+  logBackBtn.addEventListener("click", () => closeLogPage(false));
   logReloadBtn.addEventListener("click", () => loadCurrentLog(false));
   logTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
@@ -617,12 +655,48 @@ EOF`,
   saveBtn.addEventListener("click", handleSave);
   restartBtn.addEventListener("click", handleRestartKernel);
 
+  window.addEventListener("popstate", (event) => {
+    const state = event.state || { view: "home" };
+
+    if (!logView.hidden) {
+      logView.hidden = true;
+      if (state.view === "editor" && currentTarget) {
+        editorView.hidden = false;
+      } else {
+        showHomeView();
+      }
+      return;
+    }
+
+    if (!editorView.hidden) {
+      if (skipNextPopConfirm) {
+        skipNextPopConfirm = false;
+        showHomeView();
+        return;
+      }
+      goHome(true);
+      return;
+    }
+
+    if (state.view === "editor" && state.target) {
+      openEditorPage(state.target, true);
+    } else if (state.view === "log") {
+      openLogPage(true);
+    }
+  });
+
   window.addEventListener("beforeunload", (event) => {
     if (currentTarget && editor.value !== savedContent) {
       event.preventDefault();
       event.returnValue = "";
     }
   });
+
+  try {
+    window.history.replaceState({ view: "home" }, "", "#home");
+  } catch {
+    // Ignore history restrictions in constrained WebViews
+  }
 
   refreshKernelStatus();
 })();
