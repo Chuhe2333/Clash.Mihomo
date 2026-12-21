@@ -67,7 +67,6 @@ rules:
   const logView = document.getElementById("log-view");
   const openTemplateBtn = document.getElementById("open-template-btn");
   const openConfigBtn = document.getElementById("open-config-btn");
-  const openLogsBtn = document.getElementById("open-logs-btn");
   const backBtn = document.getElementById("back-btn");
   const editorHeading = document.getElementById("editor-heading");
   const editorPathBadge = document.getElementById("editor-path-badge");
@@ -319,7 +318,7 @@ rules:
 
   async function loadCurrentLog(silent = false) {
     const source = LOG_SOURCES[currentLogKey] || LOG_SOURCES.run;
-    logHeading.textContent = source.title;
+    logHeading.textContent = "日志";
     logPathBadge.textContent = source.path;
     updateLogTabUI();
 
@@ -600,7 +599,7 @@ EOF`,
 
   openTemplateBtn.addEventListener("click", () => openEditorPage("template"));
   openConfigBtn.addEventListener("click", () => openEditorPage("config"));
-  openLogsBtn.addEventListener("click", () => openLogPage(false));
+  statusPill.addEventListener("click", () => openLogPage(false));
   backBtn.addEventListener("click", () => goHome(false));
   logBackBtn.addEventListener("click", () => closeLogPage(false));
   logReloadBtn.addEventListener("click", () => loadCurrentLog(false));

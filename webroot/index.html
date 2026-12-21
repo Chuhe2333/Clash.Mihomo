@@ -21,19 +21,13 @@
         </div>
       </div>
 
-      <div class="topbar-actions">
-        <div id="kernel-status" class="status-pill" data-state="checking" role="status" aria-live="polite">
+      <button id="kernel-status" class="status-pill" type="button" data-state="checking" aria-label="内核状态与运行日志">
+        <span class="status-main">
           <span class="status-dot" aria-hidden="true"></span>
           <span class="status-label">检测中…</span>
-        </div>
-        <button id="open-logs-btn" class="log-mini-btn" type="button" aria-label="查看运行日志">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
-            <path d="M14 2v6h6M8 13h8M8 17h5"/>
-          </svg>
-          <span>日志</span>
-        </button>
-      </div>
+        </span>
+        <span class="status-log-tag" aria-hidden="true">点击打开日志</span>
+      </button>
     </header>
 
     <main class="content">
@@ -220,7 +214,7 @@
           </button>
 
           <div class="section-title-group">
-            <h2 id="log-heading">运行日志</h2>
+            <h2 id="log-heading">日志</h2>
             <code id="log-path-badge" class="path-badge">/data/clash/run/run.logs</code>
           </div>
 
