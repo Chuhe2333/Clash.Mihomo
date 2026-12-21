@@ -28,65 +28,121 @@
     </header>
 
     <main class="content">
-      <section class="section" aria-labelledby="dashboards-heading">
-        <div class="section-header">
-          <h2 id="dashboards-heading">管理面板</h2>
-          <span class="section-hint">外部面板快捷跳转</span>
-        </div>
+      <!-- 一级主页 -->
+      <div id="home-view" class="home-view">
+        <section class="section" aria-labelledby="dashboards-heading">
+          <div class="section-header">
+            <h2 id="dashboards-heading">管理面板</h2>
+            <span class="section-hint">外部面板快捷跳转</span>
+          </div>
 
-        <div class="dashboard-grid">
-          <a class="dashboard-card" href="https://yacd.metacubex.one/#/proxies" rel="noopener noreferrer">
-            <span class="card-icon card-icon-yacd" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7.5" height="7.5" rx="2"/>
-                <rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/>
-                <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/>
-                <path d="M13.5 17.25h7.5M17.25 13.5v7.5"/>
-              </svg>
-            </span>
-            <span class="card-body">
-              <span class="card-title">Yacd 面板</span>
-              <span class="card-desc">经典轻量 · 快速切换节点</span>
-            </span>
-            <span class="card-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7 17 17 7M9 7h8v8"/>
-              </svg>
-            </span>
-          </a>
+          <div class="dashboard-grid">
+            <a class="dashboard-card" href="https://yacd.metacubex.one/#/proxies" rel="noopener noreferrer">
+              <span class="card-icon card-icon-yacd" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7.5" height="7.5" rx="2"/>
+                  <rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/>
+                  <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/>
+                  <path d="M13.5 17.25h7.5M17.25 13.5v7.5"/>
+                </svg>
+              </span>
+              <span class="card-body">
+                <span class="card-title">Yacd 面板</span>
+                <span class="card-desc">经典轻量 · 快速切换节点</span>
+              </span>
+              <span class="card-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 17 17 7M9 7h8v8"/>
+                </svg>
+              </span>
+            </a>
 
-          <a class="dashboard-card" href="https://metacubex.github.io/metacubexd/" rel="noopener noreferrer">
-            <span class="card-icon card-icon-xd" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2.75 20.5 7.5 20.5 16.5 12 21.25 3.5 16.5 3.5 7.5 12 2.75"/>
-                <path d="m3.5 7.5 8.5 4.75 8.5-4.75M12 21.25V12.25"/>
-              </svg>
-            </span>
-            <span class="card-body">
-              <span class="card-title">MetaCubeXD</span>
-              <span class="card-desc">官方现代面板 · 完整特性</span>
-            </span>
-            <span class="card-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7 17 17 7M9 7h8v8"/>
-              </svg>
-            </span>
-          </a>
-        </div>
-      </section>
+            <a class="dashboard-card" href="https://metacubex.github.io/metacubexd/" rel="noopener noreferrer">
+              <span class="card-icon card-icon-xd" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2.75 20.5 7.5 20.5 16.5 12 21.25 3.5 16.5 3.5 7.5 12 2.75"/>
+                  <path d="m3.5 7.5 8.5 4.75 8.5-4.75M12 21.25V12.25"/>
+                </svg>
+              </span>
+              <span class="card-body">
+                <span class="card-title">MetaCubeXD</span>
+                <span class="card-desc">官方现代面板 · 完整特性</span>
+              </span>
+              <span class="card-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 17 17 7M9 7h8v8"/>
+                </svg>
+              </span>
+            </a>
+          </div>
+        </section>
 
-      <section class="section editor-section" aria-labelledby="config-heading">
-        <div class="section-header">
+        <section class="section" aria-labelledby="configs-heading">
+          <div class="section-header">
+            <h2 id="configs-heading">配置编辑</h2>
+            <span class="section-hint">点击进入二级代码编辑页</span>
+          </div>
+
+          <div class="dashboard-grid">
+            <button id="open-template-btn" class="dashboard-card nav-card" type="button">
+              <span class="card-icon card-icon-tpl" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+                  <path d="M14 2v6h6M8 13h8M8 17h5"/>
+                </svg>
+              </span>
+              <span class="card-body">
+                <span class="card-title">配置文件</span>
+                <span class="card-desc">/data/clash/template · TUN / DNS 模板</span>
+              </span>
+              <span class="card-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6"/>
+                </svg>
+              </span>
+            </button>
+
+            <button id="open-config-btn" class="dashboard-card nav-card" type="button">
+              <span class="card-icon card-icon-sub" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/>
+                </svg>
+              </span>
+              <span class="card-body">
+                <span class="card-title">订阅与规则</span>
+                <span class="card-desc">/data/clash/config.yaml · 节点与分流</span>
+              </span>
+              <span class="card-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- 二级代码编辑页 -->
+      <section id="editor-view" class="section editor-section" aria-labelledby="editor-heading" hidden>
+        <div class="subpage-bar">
+          <button id="back-btn" class="icon-btn" type="button" aria-label="返回主页">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+            <span>返回</span>
+          </button>
+
           <div class="section-title-group">
-            <h2 id="config-heading">配置文件</h2>
-            <code class="path-badge">/data/clash/config.yaml</code>
+            <h2 id="editor-heading">配置文件</h2>
+            <code id="editor-path-badge" class="path-badge">/data/clash/template</code>
             <span id="dirty-badge" class="dirty-badge" hidden>
               <span class="dirty-dot" aria-hidden="true"></span>
               <span>未保存</span>
             </span>
           </div>
 
-          <button id="reload-btn" class="icon-btn" type="button" aria-label="重新读取配置文件">
+          <button id="reload-btn" class="icon-btn" type="button" aria-label="重新读取文件">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
               <path d="M21 3v6h-6"/>
@@ -106,7 +162,7 @@
 
           <div class="editor-shell">
             <div id="line-numbers" class="line-numbers" aria-hidden="true">1</div>
-            <label class="sr-only" for="config-editor">config.yaml 配置内容</label>
+            <label class="sr-only" for="config-editor">代码编辑器</label>
             <textarea
               id="config-editor"
               class="code-editor"
@@ -115,7 +171,7 @@
               autocapitalize="off"
               autocorrect="off"
               wrap="off"
-              placeholder="正在读取 /data/clash/config.yaml …"
+              placeholder="正在读取文件…"
             ></textarea>
           </div>
 
@@ -134,14 +190,14 @@
             <span>保存配置</span>
           </button>
 
-          <button id="save-restart-btn" class="btn btn-secondary" type="button">
+          <button id="restart-btn" class="btn btn-secondary" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
               <path d="M3 3v5h5"/>
               <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
               <path d="M16 16h5v5"/>
             </svg>
-            <span>保存并重启内核</span>
+            <span>重启内核</span>
           </button>
         </div>
       </section>

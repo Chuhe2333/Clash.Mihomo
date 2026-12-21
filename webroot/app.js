@@ -1,8 +1,35 @@
 (() => {
-  const CONFIG_PATH = "/data/clash/config.yaml";
-  const ACTION_SCRIPT = "/data/adb/modules/Clash.Mihomo/action.sh";
   const PID_FILE = "/data/clash/run/clash.pid";
-  const SAMPLE_CONFIG = `proxies:
+  const RESTART_CMD =
+    "/data/clash/scripts/clash.service -k >/dev/null 2>&1; " +
+    "/data/clash/scripts/clash.iptables -k >/dev/null 2>&1; " +
+    `rm -f "${PID_FILE}"; sleep 1; ` +
+    "/data/clash/scripts/clash.service -s && /data/clash/scripts/clash.iptables -s";
+
+  const TARGETS = {
+    template: {
+      key: "template",
+      title: "配置文件",
+      path: "/data/clash/template",
+      checkProxies: false,
+      sample: `mixed-port: 7890
+allow-lan: false
+mode: Rule
+geodata-mode: true
+external-controller: 0.0.0.0:9090
+tun:
+  enable: true
+  device: Mihomo
+  stack: system
+  auto-route: true
+`,
+    },
+    config: {
+      key: "config",
+      title: "订阅与规则",
+      path: "/data/clash/config.yaml",
+      checkProxies: true,
+      sample: `proxies:
 proxy-providers:
   订阅名字: {interval: 3600, type: http, url: "链接"}
 proxy-groups:
@@ -13,7 +40,17 @@ rules:
   - GEOIP,PRIVATE,DIRECT
   - GEOIP,CN,DIRECT
   - MATCH,PROXY
-`;
+`,
+    },
+  };
+
+  const homeView = document.getElementById("home-view");
+  const editorView = document.getElementById("editor-view");
+  const openTemplateBtn = document.getElementById("open-template-btn");
+  const openConfigBtn = document.getElementById("open-config-btn");
+  const backBtn = document.getElementById("back-btn");
+  const editorHeading = document.getElementById("editor-heading");
+  const editorPathBadge = document.getElementById("editor-path-badge");
 
   const editor = document.getElementById("config-editor");
   const lineNumbers = document.getElementById("line-numbers");
@@ -25,11 +62,12 @@ rules:
   const statusLabel = statusPill.querySelector(".status-label");
   const reloadBtn = document.getElementById("reload-btn");
   const saveBtn = document.getElementById("save-btn");
-  const saveRestartBtn = document.getElementById("save-restart-btn");
+  const restartBtn = document.getElementById("restart-btn");
   const toastEl = document.getElementById("toast");
   const toastIcon = document.getElementById("toast-icon");
   const toastMessage = document.getElementById("toast-message");
 
+  let currentTarget = null;
   let savedContent = "";
   let isBusy = false;
   let toastTimer = null;
@@ -118,9 +156,10 @@ rules:
 
   function setBusy(busy) {
     isBusy = busy;
+    backBtn.disabled = busy;
     reloadBtn.disabled = busy;
     saveBtn.disabled = busy;
-    saveRestartBtn.disabled = busy;
+    restartBtn.disabled = busy;
   }
 
   function updateEditorDecorations() {
@@ -138,14 +177,16 @@ rules:
     const dirty = value !== savedContent;
     dirtyBadge.hidden = !dirty;
 
-    const hasProxiesHeader = /^proxies:/m.test(value);
-    if (value.trim() && !hasProxiesHeader) {
-      warningText.textContent =
-        "未检测到以 proxies: 开头的行，模块合并模板时将无法提取节点与规则，请保留 proxies: 字段。";
-      warningBox.hidden = false;
-    } else {
-      warningBox.hidden = true;
+    if (currentTarget && currentTarget.checkProxies) {
+      const hasProxiesHeader = /^proxies:/m.test(value);
+      if (value.trim() && !hasProxiesHeader) {
+        warningText.textContent =
+          "未检测到以 proxies: 开头的行，模块合并模板时将无法提取节点与规则，请保留 proxies: 字段。";
+        warningBox.hidden = false;
+        return;
+      }
     }
+    warningBox.hidden = true;
   }
 
   async function refreshKernelStatus() {
@@ -166,10 +207,41 @@ rules:
     }
   }
 
-  async function loadConfig(silent = false) {
+  function openEditorPage(targetKey) {
+    const target = TARGETS[targetKey];
+    if (!target) return;
+    currentTarget = target;
+    editorHeading.textContent = target.title;
+    editorPathBadge.textContent = target.path;
+    editor.placeholder = `正在读取 ${target.path} …`;
+    savedContent = "";
+    editor.value = "";
+    updateEditorDecorations();
+
+    homeView.hidden = true;
+    editorView.hidden = false;
+    loadCurrentFile(true);
+  }
+
+  function goHome() {
+    if (isBusy) return;
+    if (currentTarget && editor.value !== savedContent) {
+      const ok = window.confirm("当前有未保存的修改，确定返回主页并丢弃修改吗？");
+      if (!ok) return;
+    }
+    currentTarget = null;
+    editorView.hidden = true;
+    homeView.hidden = false;
+    refreshKernelStatus();
+  }
+
+  async function loadCurrentFile(silent = false) {
+    if (!currentTarget) return;
+    const filePath = currentTarget.path;
+
     if (!hasKsuBridge()) {
-      savedContent = SAMPLE_CONFIG;
-      editor.value = SAMPLE_CONFIG;
+      savedContent = currentTarget.sample;
+      editor.value = currentTarget.sample;
       updateEditorDecorations();
       if (!silent) {
         showToast("当前为浏览器预览模式，请在 KernelSU / APatch WebUI 中保存修改", "warn", 3600);
@@ -179,42 +251,42 @@ rules:
 
     setBusy(true);
     try {
-      const cmd = `if [ ! -f "${CONFIG_PATH}" ]; then exit 2; fi; BUSYBOX=$(cat /data/adb/modules/Clash.Mihomo/busybox 2>/dev/null); if command -v base64 >/dev/null 2>&1; then base64 "${CONFIG_PATH}" | tr -d '\\r\\n'; elif [ -x "$BUSYBOX" ]; then "$BUSYBOX" base64 "${CONFIG_PATH}" | tr -d '\\r\\n'; else exit 3; fi`;
+      const cmd = `if [ ! -f "${filePath}" ]; then exit 2; fi; BUSYBOX=$(cat /data/adb/modules/Clash.Mihomo/busybox 2>/dev/null); if command -v base64 >/dev/null 2>&1; then base64 "${filePath}" | tr -d '\\r\\n'; elif [ -x "$BUSYBOX" ]; then "$BUSYBOX" base64 "${filePath}" | tr -d '\\r\\n'; else exit 3; fi`;
       const res = await ksuExec(cmd);
       if (res.errno === 0) {
         const decoded = base64ToUtf8(res.stdout);
         savedContent = decoded;
         editor.value = decoded;
         updateEditorDecorations();
-        if (!silent) showToast("已重新加载 config.yaml", "success");
+        if (!silent) showToast(`已重新加载 ${currentTarget.title}`, "success");
       } else if (res.errno === 2) {
         savedContent = "";
         editor.value = "";
         updateEditorDecorations();
-        showToast(`未找到 ${CONFIG_PATH}，可直接编辑并保存创建`, "warn");
+        showToast(`未找到 ${filePath}，可直接编辑并保存创建`, "warn");
       } else {
-        const fallback = await ksuExec(`cat "${CONFIG_PATH}"`);
+        const fallback = await ksuExec(`cat "${filePath}"`);
         if (fallback.errno === 0) {
           savedContent = fallback.stdout;
           editor.value = fallback.stdout;
           updateEditorDecorations();
-          if (!silent) showToast("已重新加载 config.yaml", "success");
+          if (!silent) showToast(`已重新加载 ${currentTarget.title}`, "success");
         } else {
-          showToast(`读取配置失败：${fallback.stderr.trim() || "请检查 Root 权限"}`, "error", 4000);
+          showToast(`读取失败：${fallback.stderr.trim() || "请检查 Root 权限"}`, "error", 4000);
         }
       }
     } catch (err) {
-      showToast(`读取配置异常：${err.message}`, "error", 4000);
+      showToast(`读取异常：${err.message}`, "error", 4000);
     } finally {
       setBusy(false);
     }
   }
 
-  async function writeConfigFile(content) {
+  async function writeTargetFile(filePath, content) {
     const normalized = content.replace(/\r\n/g, "\n");
     const b64 = utf8ToBase64(normalized);
-    const tmpB64 = `${CONFIG_PATH}.b64.tmp`;
-    const tmpFile = `${CONFIG_PATH}.tmp`;
+    const tmpB64 = `${filePath}.b64.tmp`;
+    const tmpFile = `${filePath}.tmp`;
     const chunkSize = 24000;
 
     const initRes = await ksuExec(`mkdir -p /data/clash && : > "${tmpB64}"`);
@@ -240,12 +312,12 @@ rules:
       `if [ $rc -ne 0 ]; then rm -f "${tmpFile}"; exit $rc; fi`,
       `chown 1000:1000 "${tmpFile}" 2>/dev/null || true`,
       `chmod 0644 "${tmpFile}" 2>/dev/null || true`,
-      `mv -f "${tmpFile}" "${CONFIG_PATH}"`,
+      `mv -f "${tmpFile}" "${filePath}"`,
     ].join("; ");
 
     const finalizeRes = await ksuExec(decodeCmd);
     if (finalizeRes.errno !== 0) {
-      throw new Error(finalizeRes.stderr.trim() || "解码并替换 config.yaml 失败");
+      throw new Error(finalizeRes.stderr.trim() || `写入 ${filePath} 失败`);
     }
 
     savedContent = normalized;
@@ -255,9 +327,8 @@ rules:
     updateEditorDecorations();
   }
 
-  async function handleSave(restartAfter = false) {
-    if (isBusy) return;
-
+  async function handleSave() {
+    if (isBusy || !currentTarget) return;
     if (!hasKsuBridge()) {
       showToast("浏览器预览模式无法写入手机文件，请在 KernelSU / APatch 中打开", "warn", 3600);
       return;
@@ -265,22 +336,8 @@ rules:
 
     setBusy(true);
     try {
-      await writeConfigFile(editor.value);
-      if (!restartAfter) {
-        showToast("config.yaml 已保存", "success");
-        return;
-      }
-
-      showToast("配置已保存，正在重启 Mihomo 内核…", "info", 6000);
-      const restartRes = await ksuExec(`sh "${ACTION_SCRIPT}"`);
-      await refreshKernelStatus();
-
-      if (restartRes.errno === 0) {
-        showToast("配置已保存，Mihomo 内核重启成功", "success", 3400);
-      } else {
-        const detail = (restartRes.stderr || restartRes.stdout || "").trim().split("\n").pop();
-        showToast(`配置已保存，但内核重启失败${detail ? `：${detail}` : ""}`, "error", 4800);
-      }
+      await writeTargetFile(currentTarget.path, editor.value);
+      showToast(`${currentTarget.title} 已保存`, "success");
     } catch (err) {
       showToast(`保存失败：${err.message}`, "error", 4200);
     } finally {
@@ -288,8 +345,36 @@ rules:
     }
   }
 
-  editor.addEventListener("input", updateEditorDecorations);
+  async function handleRestartKernel() {
+    if (isBusy) return;
+    if (!hasKsuBridge()) {
+      showToast("浏览器预览模式无法重启内核，请在 KernelSU / APatch 中打开", "warn", 3600);
+      return;
+    }
 
+    setBusy(true);
+    try {
+      showToast("正在重启 Mihomo 内核…", "info", 6000);
+      const res = await ksuExec(RESTART_CMD);
+      await refreshKernelStatus();
+      if (res.errno === 0) {
+        showToast("Mihomo 内核重启成功", "success", 3000);
+      } else {
+        const detail = (res.stderr || res.stdout || "").trim().split("\n").pop();
+        showToast(`内核重启失败${detail ? `：${detail}` : ""}`, "error", 4800);
+      }
+    } catch (err) {
+      showToast(`重启异常：${err.message}`, "error", 4200);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  openTemplateBtn.addEventListener("click", () => openEditorPage("template"));
+  openConfigBtn.addEventListener("click", () => openEditorPage("config"));
+  backBtn.addEventListener("click", goHome);
+
+  editor.addEventListener("input", updateEditorDecorations);
   editor.addEventListener("scroll", () => {
     lineNumbers.scrollTop = editor.scrollTop;
   });
@@ -315,7 +400,7 @@ rules:
       updateEditorDecorations();
     } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
       event.preventDefault();
-      handleSave(false);
+      handleSave();
     }
   });
 
@@ -324,21 +409,19 @@ rules:
       const ok = window.confirm("当前有未保存的修改，确定要重新加载并丢弃这些修改吗？");
       if (!ok) return;
     }
-    loadConfig(false);
+    loadCurrentFile(false);
     refreshKernelStatus();
   });
 
-  saveBtn.addEventListener("click", () => handleSave(false));
-  saveRestartBtn.addEventListener("click", () => handleSave(true));
+  saveBtn.addEventListener("click", handleSave);
+  restartBtn.addEventListener("click", handleRestartKernel);
 
   window.addEventListener("beforeunload", (event) => {
-    if (editor.value !== savedContent) {
+    if (currentTarget && editor.value !== savedContent) {
       event.preventDefault();
       event.returnValue = "";
     }
   });
 
-  updateEditorDecorations();
   refreshKernelStatus();
-  loadConfig(true);
 })();

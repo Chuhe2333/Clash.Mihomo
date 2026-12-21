@@ -27,7 +27,7 @@
 - **云端拉取规则库**：刷入时自动下载最新版 `GeoIP.dat` 和 `GeoSite.dat`。
 - **一键在线更新（`action.sh`）**：在 Magisk / KernelSU / APatch 模块列表点击操作按钮，自动在线更新最新 Mihomo `Prerelease-Alpha` 内核与 `GeoIP.dat` / `GeoSite.dat`，同步更新版本号到 `module.prop` 并重启生效；任意环节失败自动回退旧版本，保障代理不中断。
 - **免重启开关代理**：通过 `inotifyd` 监听模块启用/禁用状态，在管理器中拨动开关即可实时启停代理。
-- **WebUI 控制台**：支持 KernelSU / APatch WebUI 在线编辑 `/data/clash/config.yaml`（含行号、未保存提示与一键保存重启内核）、快捷跳转 [Yacd](https://yacd.metacubex.one/#/proxies) 与 [MetaCubeXD](https://metacubex.github.io/metacubexd/) 面板，并自动适配系统浅色 / 深色模式。
+- **WebUI 控制台**：内置两级页面设计的 KernelSU / APatch WebUI，首页提供 [Yacd](https://yacd.metacubex.one/#/proxies) / [MetaCubeXD](https://metacubex.github.io/metacubexd/) 面板快捷跳转以及**配置文件**（`/data/clash/template`）与**订阅与规则**（`/data/clash/config.yaml`）二级代码编辑页（含行号、未保存提示、保存配置与重启内核），自动适配系统浅色 / 深色模式。
 
 ## 安装要求
 
@@ -59,7 +59,7 @@
 
 - **实时启停代理**：在管理器中直接关闭或开启模块开关，无需重启手机。
 - **一键在线更新**：在管理器中点击模块的 **Action / 操作** 按钮，执行 `action.sh` 在线更新最新 Mihomo 内核与 `GeoIP.dat` / `GeoSite.dat`，同步版本号到 `module.prop` 并重启生效（失败自动回退旧版本）。
-- **WebUI 与管理面板**：在 KernelSU / APatch 中打开模块 **WebUI** 可查看内核运行状态、直接修改并保存 `/data/clash/config.yaml`（支持保存并重启内核），或一键跳转 [Yacd](https://yacd.metacubex.one/#/proxies) / [MetaCubeXD](https://metacubex.github.io/metacubexd/) 面板（后端 API：`http://127.0.0.1:9090`）。
+- **WebUI 与管理面板**：在 KernelSU / APatch 中打开模块 **WebUI** 可查看内核运行状态，一键跳转 [Yacd](https://yacd.metacubex.one/#/proxies) / [MetaCubeXD](https://metacubex.github.io/metacubexd/) 面板（后端 API：`http://127.0.0.1:9090`），或进入二级编辑页修改、保存 `/data/clash/template`（配置文件）与 `/data/clash/config.yaml`（订阅与规则）并重启内核。
 - **手动命令行控制**：
   ```sh
   # 启动内核与规则
@@ -86,7 +86,7 @@ Clash.Mihomo/
 │   ├── config.yaml           # 订阅与规则模板
 │   ├── template              # TUN 与 DNS 基础模板
 │   └── scripts/              # 服务、路由、工具与开关监听脚本
-├── webroot/                  # WebUI 控制台（config.yaml 编辑与面板跳转）
+├── webroot/                  # WebUI 控制台（面板跳转、template 与 config.yaml 二级代码编辑）
 ├── action.sh                 # 管理器一键更新内核与 GeoX 脚本（含失败自动回退）
 ├── cacert.pem                # CA 根证书
 ├── customize.sh              # 刷入安装与云端下载脚本

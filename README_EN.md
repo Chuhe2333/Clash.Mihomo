@@ -27,7 +27,7 @@ The module does not bundle large kernel binaries or rule databases locally. Duri
 - **Online GeoData Download**: Fetches the latest `GeoIP.dat` and `GeoSite.dat` on install.
 - **One-Tap Online Update (`action.sh`)**: Tap the Action button in Magisk / KernelSU / APatch to fetch and verify the latest Mihomo `Prerelease-Alpha` core and `GeoIP.dat` / `GeoSite.dat`, sync the version to `module.prop`, and restart; automatically rolls back to the previous working version if any step fails.
 - **Live Toggle Without Reboot**: Uses `inotifyd` to watch module enable/disable state and start/stop the proxy immediately.
-- **WebUI Console**: Built-in KernelSU / APatch WebUI with live kernel status, online `/data/clash/config.yaml` editor (line numbers, unsaved indicator, save & restart), one-tap redirects to [Yacd](https://yacd.metacubex.one/#/proxies) and [MetaCubeXD](https://metacubex.github.io/metacubexd/), and automatic system light/dark mode adaptation.
+- **WebUI Console**: Two-level KernelSU / APatch WebUI with live kernel status, one-tap redirects to [Yacd](https://yacd.metacubex.one/#/proxies) and [MetaCubeXD](https://metacubex.github.io/metacubexd/), and dedicated code editor subpages for `/data/clash/template` (Base Config) and `/data/clash/config.yaml` (Subscriptions & Rules) with line numbers, unsaved indicator, save, and kernel restart, adapting automatically to system light/dark mode.
 
 ## Requirements
 
@@ -60,7 +60,7 @@ The module does not bundle large kernel binaries or rule databases locally. Duri
 
 - **Toggle Proxy**: Enable or disable the module switch in your root manager without rebooting.
 - **One-Tap Online Update**: Tap the **Action** button on the module card to run `action.sh`, which updates the Mihomo core and `GeoIP.dat` / `GeoSite.dat`, syncs the version to `module.prop`, and restarts (automatically rolls back on failure).
-- **WebUI & Dashboards**: Open the module **WebUI** in KernelSU / APatch to check core status, edit and save `/data/clash/config.yaml` (with one-tap save & restart), or jump to [Yacd](https://yacd.metacubex.one/#/proxies) / [MetaCubeXD](https://metacubex.github.io/metacubexd/) (API endpoint: `http://127.0.0.1:9090`).
+- **WebUI & Dashboards**: Open the module **WebUI** in KernelSU / APatch to check core status, jump to [Yacd](https://yacd.metacubex.one/#/proxies) / [MetaCubeXD](https://metacubex.github.io/metacubexd/) (API endpoint: `http://127.0.0.1:9090`), or open the dedicated editor subpages to edit/save `/data/clash/template` and `/data/clash/config.yaml` and restart the core.
 - **Manual CLI Control**:
   ```sh
   # Start core and rules
