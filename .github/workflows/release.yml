@@ -2,6 +2,8 @@ name: Release Module
 
 on:
   push:
+    branches:
+      - "main"
     tags:
       - "Alpha"
   workflow_dispatch:
@@ -13,6 +15,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-module
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -39,11 +45,12 @@ jobs:
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG_NAME: ${{ github.event.inputs.tag || github.ref_name }}
+          TAG_NAME: ${{ github.event.inputs.tag || (github.ref_type == 'tag' && github.ref_name) || 'Alpha' }}
         run: |
           gh release delete "v1.0.0" --yes --cleanup-tag || true
-          gh release delete "${TAG_NAME}" --yes || true
+          gh release delete "${TAG_NAME}" --yes --cleanup-tag || true
           gh release create "${TAG_NAME}" Clash.Mihomo.zip \
+            --target "${GITHUB_SHA}" \
             --title "Clash.Mihomo" \
             --notes "Clash.Mihomo 纯 TUN 模式透明代理模块（刷入时自动从 GitHub 在线下载 Mihomo Prerelease-Alpha 内核与 MetaCubeX GeoIP/GeoSite 规则库，内置支持浅色/深色自适应的 WebUI 控制台）。" \
             --latest

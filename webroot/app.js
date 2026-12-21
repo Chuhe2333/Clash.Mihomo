@@ -318,7 +318,7 @@ rules:
 
   async function loadCurrentLog(silent = false) {
     const source = LOG_SOURCES[currentLogKey] || LOG_SOURCES.run;
-    logHeading.textContent = "日志";
+    logHeading.textContent = source.title;
     logPathBadge.textContent = source.path;
     updateLogTabUI();
 
