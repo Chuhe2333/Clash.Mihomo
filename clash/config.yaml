@@ -1,11 +1,16 @@
 proxies:
 proxy-providers:
-  订阅名字: {interval: 3600,  type: http, url: "链接"}
+  订阅名字1: {interval: 3600,  type: http, url: "链接"}
+  订阅名字2: {interval: 3600,  type: http, url: "链接"}
+  订阅名字3: {interval: 3600,  type: http, url: "链接"}
 proxy-groups:
-  - {name: "PROXY", type: select, url: 'http://www.gstatic.com/generate_204', interval: 300, include-all: true}
+  - {name: "PROXY", type: url-test, url: 'http://www.gstatic.com/generate_204', interval: 300, include-all: true}
+  - {name: "AGENT", type: url-test, url: 'http://www.gstatic.com/generate_204', interval: 300, use: ['订阅名字1', '订阅名字2', '订阅名字3']}
 rules:
- - GEOSITE,PRIVATE,DIRECT
- - GEOSITE,CN,DIRECT
+ - IN-TYPE,INNER,DIRECT
  - GEOIP,PRIVATE,DIRECT
+ - GEOSITE,PRIVATE,DIRECT
  - GEOIP,CN,DIRECT
+ - GEOSITE,CN,DIRECT
+ - GEOSITE,CATEGORY-AI-!CN,AGENT
  - MATCH,PROXY
