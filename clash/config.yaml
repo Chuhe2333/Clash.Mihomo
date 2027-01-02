@@ -4,7 +4,7 @@ proxy-providers:
   订阅名字2: {interval: 3600,  type: http, url: "链接"}
   订阅名字3: {interval: 3600,  type: http, url: "链接"}
 proxy-groups:
-  - {name: "PROXY", type: url-test, url: 'http://www.gstatic.com/generate_204', interval: 300, include-all: true}
+  - {name: "PROXY", type: select, url: 'http://www.gstatic.com/generate_204', interval: 300, include-all: true}
   - {name: "AGENT", type: url-test, url: 'http://www.gstatic.com/generate_204', interval: 300, use: ['订阅名字1', '订阅名字2', '订阅名字3']}
 rules:
  - IN-TYPE,INNER,DIRECT
